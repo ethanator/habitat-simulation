@@ -1,0 +1,11 @@
+/target/
+/node_modules/
+/web/node_modules/
+/web/src/sim/pkg/
+/web/dist/
+/assets/downloads/
+.DS_Store
+.qodo/
+*.log
+.vscode/
+.idea/

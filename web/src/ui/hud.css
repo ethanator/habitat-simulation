@@ -1,0 +1,84 @@
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-family: system-ui, sans-serif;
+  color: #f0f0f0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  user-select: none;
+}
+
+.hud-panel {
+  position: absolute;
+  background: rgba(10, 15, 10, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 10px 14px;
+  pointer-events: auto;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.hud-population {
+  top: 14px;
+  left: 14px;
+  min-width: 140px;
+}
+
+.hud-mode {
+  top: 14px;
+  right: 14px;
+  text-align: right;
+}
+
+.hud-stats {
+  bottom: 60px;
+  left: 14px;
+  min-width: 180px;
+}
+
+.hud-controls {
+  bottom: 14px;
+  right: 14px;
+  display: flex;
+  gap: 6px;
+}
+
+.hud-controls button {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #f0f0f0;
+  border-radius: 5px;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.hud-controls button.active {
+  background: rgba(120, 200, 120, 0.5);
+}
+
+.hud-hint {
+  bottom: 14px;
+  left: 14px;
+  right: 220px;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.hud-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.hud-bar-fill {
+  height: 100%;
+  background: #7fd47f;
+}
+
+.hud-bar-fill.energy {
+  background: #f0c060;
+}
