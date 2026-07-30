@@ -1,0 +1,8 @@
+{
+  "name": "habitat-simulation",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}

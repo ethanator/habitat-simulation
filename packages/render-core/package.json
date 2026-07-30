@@ -1,0 +1,12 @@
+{
+  "name": "@habitat/render-core",
+  "version": "0.0.0",
+  "private": true,
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@habitat/sim-core": "*",
+    "three": "0.160.1",
+    "three-stdlib": "^2.36.1"
+  }
+}

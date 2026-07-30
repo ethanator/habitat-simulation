@@ -1,11 +1,12 @@
 /target/
-/node_modules/
-/web/node_modules/
-/web/src/sim/pkg/
-/web/dist/
+node_modules/
+/apps/web/src/sim/pkg/
+/apps/web/dist/
+/apps/mobile/.expo/
 /assets/downloads/
 .DS_Store
 .qodo/
+.claude/
 *.log
 .vscode/
 .idea/
