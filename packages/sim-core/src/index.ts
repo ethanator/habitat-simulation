@@ -1,1 +1,13 @@
-export {};
+export { World, DEFAULT_WORLD_CONFIG } from "./world";
+export type { WorldConfig } from "./world";
+export type { SimFrame } from "./export";
+export { MAX_EXPORT_ENTITIES } from "./export";
+export type { EntityId } from "./ecs";
+export { Species, Diet, LifeStage, ReproState, AIStateKind } from "./components";
+export type { Transform, Health, Age, Energy, Reproduction, AIState, Herbivore, Carnivore, Perception, PlantGrowth, GeneticModifiers, PlayerInput } from "./components";
+export { Biome, BiomeMap } from "./biome";
+export type { BiomeZone } from "./biome";
+export type { SpeciesDefinition } from "./speciesData";
+export { definition as speciesDefinition, predatorsOf, preyOf } from "./speciesData";
+export type { Vec3 } from "./vec3";
+export { Rng } from "./rng";
