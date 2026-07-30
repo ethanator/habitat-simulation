@@ -1,1 +1,10 @@
-export {};
+export { EntityRenderer } from "./entityRenderer";
+export { createTerrain, getTerrainHeight } from "./terrain";
+export { loadModel, cloneModel, configureAssetLoader } from "./assets/loader";
+export type { LoadedModel, ByteResolver } from "./assets/loader";
+export type { WildlifeAsset, WildlifeManifest, PropAsset, PropManifest } from "./assets/manifest";
+export { CameraModeManager } from "./camera/CameraModeManager";
+export type { CameraMode } from "./camera/CameraModeManager";
+export { PossessionCameraController } from "./camera/PossessionCameraController";
+export type { InputSource, ObserverController } from "./camera/InputSource";
+export { SPECIES_NAMES } from "./speciesNames";

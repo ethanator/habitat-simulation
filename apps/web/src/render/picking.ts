@@ -6,9 +6,9 @@ const hitPoint = new THREE.Vector3();
 
 /**
  * Projects a mouse click into the habitat's ground plane (Y=0) and returns the world XZ
- * position. Entity selection then goes through `SimHandle.pick_entity_at(x, z, radius)` — a
- * position lookup in Rust — rather than InstancedMesh instanceIds, since instance order isn't
- * stable across frames (see entityRenderer.ts).
+ * position. Entity selection then goes through `World.pickEntityAt(x, z, radius)` — a position
+ * lookup, not InstancedMesh instanceIds, since instance order isn't stable across frames (see
+ * entityRenderer.ts).
  */
 export function raycastGroundPoint(
   camera: THREE.Camera,

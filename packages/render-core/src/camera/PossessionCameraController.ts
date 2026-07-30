@@ -1,33 +1,33 @@
 import * as THREE from "three";
-import { InputManager } from "./InputManager";
+import type { InputSource } from "./InputSource";
 
 const FOLLOW_DISTANCE = 6;
 const FOLLOW_HEIGHT = 2.2;
 const LOOK_HEIGHT = 1.0;
-const MOUSE_SENSITIVITY = 0.0025;
+const LOOK_SENSITIVITY = 0.0025;
 
 /** Third-person follow camera for the possessed creature. Movement input is expressed in
- * camera-relative directions here and consumed by main.ts to drive `set_player_input`. */
+ * camera-relative directions here and consumed by the app's main loop to drive `setPlayerInput`. */
 export class PossessionCameraController {
   private yaw = 0;
   private pitch = 0.35;
   private desiredPosition = new THREE.Vector3();
   private lookTarget = new THREE.Vector3();
 
-  constructor(private camera: THREE.PerspectiveCamera, private input: InputManager) {}
+  constructor(private camera: THREE.PerspectiveCamera, private input: InputSource) {}
 
   setEnabled(enabled: boolean): void {
     if (enabled) {
-      this.input.requestPointerLock();
+      this.input.engageLook();
     } else {
-      this.input.exitPointerLock();
+      this.input.disengageLook();
     }
   }
 
   update(dt: number, targetX: number, targetZ: number): void {
-    const delta = this.input.consumeMouseDelta();
-    this.yaw -= delta.x * MOUSE_SENSITIVITY;
-    this.pitch = Math.min(1.3, Math.max(0.05, this.pitch - delta.y * MOUSE_SENSITIVITY));
+    const delta = this.input.consumeLookDelta();
+    this.yaw -= delta.x * LOOK_SENSITIVITY;
+    this.pitch = Math.min(1.3, Math.max(0.05, this.pitch - delta.y * LOOK_SENSITIVITY));
 
     const horizontalRadius = Math.cos(this.pitch) * FOLLOW_DISTANCE;
     const offsetX = Math.sin(this.yaw) * horizontalRadius;
@@ -42,7 +42,8 @@ export class PossessionCameraController {
     this.camera.lookAt(this.lookTarget);
   }
 
-  /** WASD input relative to the camera's current yaw, so "forward" means "away from the camera". */
+  /** WASD/directional input relative to the camera's current yaw, so "forward" means "away
+   * from the camera". */
   getMoveDirection(): { dx: number; dz: number } {
     let forward = 0;
     let strafe = 0;

@@ -1,7 +1,7 @@
 import type { BiomeMap } from "../biome";
 import { moveSpeedMultiplier, visionMultiplier } from "../biome";
 import { AIStateKind, type Transform } from "../components";
-import type { Ecs, EntityId } from "../ecs";
+import type { Ecs } from "../ecs";
 import type { Rng } from "../rng";
 import type { SpatialGrid } from "../spatial";
 import { predatorsOf, definition } from "../speciesData";

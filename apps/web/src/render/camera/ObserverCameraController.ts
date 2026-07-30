@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import type { ObserverController } from "@habitat/render-core";
 
 /** Free/god-mode camera — an orbit rig fits the single bounded habitat much better than a
  * full fly-cam, since there's one small area to look at rather than an open world. */
-export class ObserverCameraController {
+export class ObserverCameraController implements ObserverController {
   private controls: OrbitControls;
 
   constructor(camera: THREE.PerspectiveCamera, domElement: HTMLElement, habitatHalfExtent: number) {

@@ -1,4 +1,5 @@
-import { SPECIES_NAMES, Species } from "../sim/simTypes";
+import { Species } from "@habitat/sim-core";
+import { SPECIES_NAMES } from "@habitat/render-core";
 
 export interface HudState {
   populations: Record<Species, number>;

@@ -1,6 +1,5 @@
 /target/
 node_modules/
-/apps/web/src/sim/pkg/
 /apps/web/dist/
 /apps/mobile/.expo/
 /assets/downloads/

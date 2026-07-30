@@ -1,6 +1,8 @@
+import type { InputSource } from "@habitat/render-core";
+
 /** Normalizes keyboard + pointer-lock mouse-look input so both camera controllers read from
  * one place instead of each attaching their own listeners (which would leak across mode switches). */
-export class InputManager {
+export class InputManager implements InputSource {
   private pressed = new Set<string>();
   private mouseDeltaX = 0;
   private mouseDeltaY = 0;
@@ -20,18 +22,18 @@ export class InputManager {
     return this.pressed.has(code);
   }
 
-  consumeMouseDelta(): { x: number; y: number } {
+  consumeLookDelta(): { x: number; y: number } {
     const delta = { x: this.mouseDeltaX, y: this.mouseDeltaY };
     this.mouseDeltaX = 0;
     this.mouseDeltaY = 0;
     return delta;
   }
 
-  requestPointerLock(): void {
+  engageLook(): void {
     this.domElement.requestPointerLock?.();
   }
 
-  exitPointerLock(): void {
+  disengageLook(): void {
     if (document.pointerLockElement === this.domElement) {
       document.exitPointerLock?.();
     }

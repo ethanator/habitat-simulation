@@ -1,7 +1,7 @@
 import * as THREE from "three";
+import { Biome, type BiomeZone } from "@habitat/sim-core";
 import { loadModel } from "./assets/loader";
-import { PROP_ASSETS, PropAsset } from "./assets/manifest";
-import { Biome, BiomeZone } from "../sim/simTypes";
+import type { PropAsset, PropManifest } from "./assets/manifest";
 
 const PROPS_PER_TYPE = 20;
 const CLEAR_RADIUS_FRACTION = 0.25; // keep the middle of the habitat free of scattered props
@@ -25,11 +25,11 @@ export function getTerrainHeight(_x: number, _z: number): number {
   return 0;
 }
 
-/** Mirrors `sim::biome::BiomeMap::biome_at` — first zone containing the point wins. */
+/** Mirrors `sim-core`'s `BiomeMap.biomeAt` — first zone containing the point wins. */
 function biomeAt(zones: BiomeZone[], x: number, z: number): Biome {
   for (const zone of zones) {
-    const dx = x - zone.x;
-    const dz = z - zone.z;
+    const dx = x - zone.center.x;
+    const dz = z - zone.center.z;
     if (dx * dx + dz * dz <= zone.radius * zone.radius) {
       return zone.biome;
     }
@@ -66,7 +66,7 @@ async function scatterProp(
   zones: BiomeZone[],
   halfExtent: number,
 ): Promise<void> {
-  const model = await loadModel(prop.modelPath);
+  const model = await loadModel(prop.source);
   const template = firstMesh(model.scene);
   if (!template) return;
 
@@ -85,7 +85,7 @@ async function scatterProp(
       const zone = matchingZones[Math.floor(Math.random() * matchingZones.length)];
       const angle = Math.random() * Math.PI * 2;
       const radius = Math.random() * zone.radius;
-      position.set(zone.x + Math.cos(angle) * radius, 0, zone.z + Math.sin(angle) * radius);
+      position.set(zone.center.x + Math.cos(angle) * radius, 0, zone.center.z + Math.sin(angle) * radius);
     } else {
       const angle = Math.random() * Math.PI * 2;
       const radius = clearRadius + Math.random() * (halfExtent * 0.92 - clearRadius);
@@ -101,7 +101,11 @@ async function scatterProp(
   group.add(mesh);
 }
 
-export async function createTerrain(halfExtent: number, biomeZones: BiomeZone[]): Promise<THREE.Group> {
+export async function createTerrain(
+  halfExtent: number,
+  biomeZones: BiomeZone[],
+  propAssets: PropManifest,
+): Promise<THREE.Group> {
   const group = new THREE.Group();
 
   const groundGeometry = new THREE.PlaneGeometry(
@@ -129,7 +133,7 @@ export async function createTerrain(halfExtent: number, biomeZones: BiomeZone[])
   );
   group.add(boundary);
 
-  await Promise.all(PROP_ASSETS.map((prop) => scatterProp(group, prop, biomeZones, halfExtent)));
+  await Promise.all(propAssets.map((prop) => scatterProp(group, prop, biomeZones, halfExtent)));
 
   return group;
 }

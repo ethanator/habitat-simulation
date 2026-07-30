@@ -1,9 +1,8 @@
 import * as THREE from "three";
-import type { SimFrame } from "../sim/simBridge";
-import { Species } from "../sim/simTypes";
+import { Species, type SimFrame } from "@habitat/sim-core";
 import { getTerrainHeight } from "./terrain";
 import { loadModel, cloneModel, type LoadedModel } from "./assets/loader";
-import { WILDLIFE_ASSETS } from "./assets/manifest";
+import type { WildlifeManifest } from "./assets/manifest";
 
 const MAX_GRASS_INSTANCES = 512;
 const MOVEMENT_EPSILON = 0.01;
@@ -160,13 +159,13 @@ export class EntityRenderer {
     this.grass = new GrassVisual(scene);
   }
 
-  static async create(scene: THREE.Scene): Promise<EntityRenderer> {
+  static async create(scene: THREE.Scene, wildlifeAssets: WildlifeManifest): Promise<EntityRenderer> {
     const renderer = new EntityRenderer(scene);
     await Promise.all(
       WILDLIFE_SPECIES.map(async (species) => {
-        const asset = WILDLIFE_ASSETS[species];
+        const asset = wildlifeAssets[species];
         if (!asset) return;
-        const model = await loadModel(asset.modelPath);
+        const model = await loadModel(asset.source);
         const pool = new EntityVisualPool(
           scene,
           model,

@@ -3,14 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build:wasm:dev": "wasm-pack build ../../crates/sim-wasm --dev --target web --out-dir ../../apps/web/src/sim/pkg --out-name sim",
-    "build:wasm:release": "wasm-pack build ../../crates/sim-wasm --target web --out-dir ../../apps/web/src/sim/pkg --out-name sim",
-    "dev": "npm run build:wasm:dev && vite",
-    "build": "npm run build:wasm:release && vite build",
+    "dev": "vite",
+    "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
-    "three": "^0.160.0"
+    "@habitat/render-core": "*",
+    "@habitat/sim-core": "*",
+    "three": "0.160.1"
   },
   "devDependencies": {
     "typescript": "^5.4.0",
