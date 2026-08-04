@@ -1,17 +1,6 @@
 import { Species } from "@habitat/sim-core";
-import { SPECIES_NAMES } from "@habitat/render-core";
-
-export interface HudState {
-  populations: Record<Species, number>;
-  mode: "observer" | "possession";
-  possessedLabel?: string;
-  healthPct?: number;
-  energyPct?: number;
-  paused: boolean;
-  timeScale: number;
-}
-
-const TIME_SCALE_OPTIONS = [1, 2, 4, 8];
+import { SPECIES_NAMES, TIME_SCALE_OPTIONS, type HudState } from "@habitat/render-core";
+export type { HudState };
 
 export class Hud {
   private populationEl: HTMLDivElement;

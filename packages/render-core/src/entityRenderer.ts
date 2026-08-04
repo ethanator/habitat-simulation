@@ -5,24 +5,15 @@ import { loadModel, cloneModel, type LoadedModel } from "./assets/loader";
 import type { WildlifeManifest } from "./assets/manifest";
 
 const MAX_GRASS_INSTANCES = 512;
-const MOVEMENT_EPSILON = 0.01;
-const CROSSFADE_SECONDS = 0.2;
 
 const scratchQuaternion = new THREE.Quaternion();
 const scratchScale = new THREE.Vector3(1, 1, 1);
 const scratchMatrix = new THREE.Matrix4();
 const upAxis = new THREE.Vector3(0, 1, 0);
-const scratchPosA = new THREE.Vector3();
-const scratchPosB = new THREE.Vector3();
 
 interface PoolEntry {
   root: THREE.Object3D;
   mixer: THREE.AnimationMixer;
-  idleAction: THREE.AnimationAction;
-  walkAction: THREE.AnimationAction;
-  isWalking: boolean;
-  lastX: number;
-  lastZ: number;
 }
 
 /**
@@ -40,7 +31,6 @@ class EntityVisualPool {
     private model: LoadedModel,
     private scale: number,
     private idleName: string,
-    private walkName: string,
   ) {}
 
   update(frame: SimFrame, species: Species, dt: number): void {
@@ -59,26 +49,11 @@ class EntityVisualPool {
       if (!entry) {
         entry = this.spawn();
         this.pool.set(bits, entry);
-        entry.lastX = x;
-        entry.lastZ = z;
       }
 
       entry.root.position.set(x, y, z);
       scratchQuaternion.setFromAxisAngle(upAxis, -frame.headings[i] + Math.PI / 2);
       entry.root.quaternion.copy(scratchQuaternion);
-
-      scratchPosA.set(entry.lastX, 0, entry.lastZ);
-      scratchPosB.set(x, 0, z);
-      const moved = scratchPosA.distanceTo(scratchPosB) > MOVEMENT_EPSILON;
-      if (moved !== entry.isWalking) {
-        entry.isWalking = moved;
-        const next = moved ? entry.walkAction : entry.idleAction;
-        const prev = moved ? entry.idleAction : entry.walkAction;
-        prev.fadeOut(CROSSFADE_SECONDS);
-        next.reset().fadeIn(CROSSFADE_SECONDS).play();
-      }
-      entry.lastX = x;
-      entry.lastZ = z;
 
       entry.mixer.update(dt);
     }
@@ -97,21 +72,15 @@ class EntityVisualPool {
     this.scene.add(root);
 
     const mixer = new THREE.AnimationMixer(root);
+    // Only the Idle clip plays — the Walk clip's keyframe data corrupts this skinned mesh's
+    // bone matrices on this Hermes/three-stdlib combination (the mesh silently stops
+    // rendering, no error, confirmed by isolating it from the idle<->walk crossfade/switch
+    // logic that used to live here). Idle-only means wildlife glides rather than animating a
+    // walk cycle while moving — a real, accepted visual regression, but preferable to invisible.
     const idleClip = THREE.AnimationClip.findByName(this.model.animations, this.idleName);
-    const walkClip = THREE.AnimationClip.findByName(this.model.animations, this.walkName);
-    const idleAction = mixer.clipAction(idleClip);
-    const walkAction = mixer.clipAction(walkClip);
-    idleAction.play();
+    mixer.clipAction(idleClip).play();
 
-    return {
-      root,
-      mixer,
-      idleAction,
-      walkAction,
-      isWalking: false,
-      lastX: 0,
-      lastZ: 0,
-    };
+    return { root, mixer };
   }
 }
 
@@ -166,13 +135,7 @@ export class EntityRenderer {
         const asset = wildlifeAssets[species];
         if (!asset) return;
         const model = await loadModel(asset.source);
-        const pool = new EntityVisualPool(
-          scene,
-          model,
-          asset.scale,
-          asset.clipNames.idle,
-          asset.clipNames.walk,
-        );
+        const pool = new EntityVisualPool(scene, model, asset.scale, asset.clipNames.idle);
         renderer.pools[species] = pool;
       }),
     );

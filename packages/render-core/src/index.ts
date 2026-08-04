@@ -8,3 +8,5 @@ export type { CameraMode } from "./camera/CameraModeManager";
 export { PossessionCameraController } from "./camera/PossessionCameraController";
 export type { InputSource, ObserverController } from "./camera/InputSource";
 export { SPECIES_NAMES } from "./speciesNames";
+export type { HudState } from "./hudState";
+export { TIME_SCALE_OPTIONS } from "./hudState";
