@@ -2,6 +2,8 @@ export { EntityRenderer } from "./entityRenderer";
 export { createTerrain, getTerrainHeight } from "./terrain";
 export { loadModel, cloneModel, configureAssetLoader } from "./assets/loader";
 export type { LoadedModel, ByteResolver } from "./assets/loader";
+export { configureNativeImageWriter } from "./assets/glbTextureRepair";
+export type { NativeImageWriter } from "./assets/glbTextureRepair";
 export type { WildlifeAsset, WildlifeManifest, PropAsset, PropManifest } from "./assets/manifest";
 export { CameraModeManager } from "./camera/CameraModeManager";
 export type { CameraMode } from "./camera/CameraModeManager";

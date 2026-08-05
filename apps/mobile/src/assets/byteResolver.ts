@@ -1,6 +1,8 @@
 import { Asset } from "expo-asset";
-import { File } from "expo-file-system";
-import { configureAssetLoader } from "@habitat/render-core";
+import { File, Paths } from "expo-file-system";
+import { configureAssetLoader, configureNativeImageWriter } from "@habitat/render-core";
+
+let textureFileCounter = 0;
 
 /**
  * Wires render-core's asset loader to read bytes the way the mobile rendering spike proved
@@ -18,5 +20,14 @@ export function setupAssetLoader(): void {
     const uri = asset.localUri ?? asset.uri;
     const file = new File(uri);
     return file.arrayBuffer();
+  });
+
+  // Lets render-core's texture repair (see glbTextureRepair.ts) hand expo-gl's native image
+  // decoder a `file://` URI for embedded glTF textures GLTFLoader couldn't decode itself.
+  configureNativeImageWriter(async (bytes, suggestedName) => {
+    const file = new File(Paths.cache, "habitat-textures", `${textureFileCounter++}-${suggestedName}`);
+    file.create({ overwrite: true, intermediates: true });
+    file.write(bytes);
+    return file.uri;
   });
 }

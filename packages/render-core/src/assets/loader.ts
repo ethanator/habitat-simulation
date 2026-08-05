@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader, SkeletonUtils } from "three-stdlib";
+import { repairMissingTextures } from "./glbTextureRepair";
 
 export interface LoadedModel {
   scene: THREE.Object3D;
@@ -39,12 +40,17 @@ export function loadModel(source: unknown): Promise<LoadedModel> {
   }
   let pending = cache.get(source);
   if (!pending) {
-    pending = resolveBytes(source).then(
-      (bytes) =>
-        new Promise<LoadedModel>((resolve, reject) => {
-          gltfLoader.parse(bytes, "", (gltf) => resolve({ scene: gltf.scene, animations: gltf.animations }), reject);
-        }),
-    );
+    pending = resolveBytes(source).then(async (bytes) => {
+      const gltf = await new Promise<{ scene: THREE.Object3D; animations: THREE.AnimationClip[] }>(
+        (resolve, reject) => {
+          gltfLoader.parse(bytes, "", (result) => resolve(result), reject);
+        },
+      );
+      await repairMissingTextures(bytes, gltf.scene).catch((error) =>
+        console.warn("repairMissingTextures failed:", error),
+      );
+      return { scene: gltf.scene, animations: gltf.animations };
+    });
     cache.set(source, pending);
   }
   return pending;
