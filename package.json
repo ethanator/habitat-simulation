@@ -9,6 +9,7 @@
     "packages/*"
   ],
   "overrides": {
-    "three": "0.160.1"
+    "three": "0.160.1",
+    "react-native": "0.81.5"
   }
 }

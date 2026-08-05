@@ -78,6 +78,7 @@ export default function App() {
     scene.add(warmup);
     renderer.render(scene, camera);
     gl.endFrameEXP();
+    scene.remove(warmup);
 
     let lastTime = Date.now();
 

@@ -30,7 +30,7 @@ class EntityVisualPool {
     private scene: THREE.Scene,
     private model: LoadedModel,
     private scale: number,
-    private idleName: string,
+    private walkName: string,
   ) {}
 
   update(frame: SimFrame, species: Species, dt: number): void {
@@ -72,13 +72,8 @@ class EntityVisualPool {
     this.scene.add(root);
 
     const mixer = new THREE.AnimationMixer(root);
-    // Only the Idle clip plays — the Walk clip's keyframe data corrupts this skinned mesh's
-    // bone matrices on this Hermes/three-stdlib combination (the mesh silently stops
-    // rendering, no error, confirmed by isolating it from the idle<->walk crossfade/switch
-    // logic that used to live here). Idle-only means wildlife glides rather than animating a
-    // walk cycle while moving — a real, accepted visual regression, but preferable to invisible.
-    const idleClip = THREE.AnimationClip.findByName(this.model.animations, this.idleName);
-    mixer.clipAction(idleClip).play();
+    const walkClip = THREE.AnimationClip.findByName(this.model.animations, this.walkName);
+    mixer.clipAction(walkClip).play();
 
     return { root, mixer };
   }
@@ -135,7 +130,7 @@ export class EntityRenderer {
         const asset = wildlifeAssets[species];
         if (!asset) return;
         const model = await loadModel(asset.source);
-        const pool = new EntityVisualPool(scene, model, asset.scale, asset.clipNames.idle);
+        const pool = new EntityVisualPool(scene, model, asset.scale, asset.clipNames.walk);
         renderer.pools[species] = pool;
       }),
     );
